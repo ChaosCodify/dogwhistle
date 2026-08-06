@@ -1,0 +1,14 @@
+{
+  "appId": "com.doggie.app",
+  "appName": "DOGGIE",
+  "webDir": "www",
+
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "buildOptions": {
+      "keystorePath": null
+    }
+  }
+}

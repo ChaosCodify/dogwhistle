@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111118">
+<meta name="description" content="A private, offline dog whistle app. No telemetry, no ads, no bloat.">
+<title>DOGGIE</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#111118;--surface:#1a1a24;--surface2:#24243a;--text:#e0e0e0;--text2:#8888aa;--accent:#6c5ce7;--accent2:#a29bfe;--danger:#e74c3c;--warn:#f39c12;--safe:#2ecc71;--radius:12px;--font:'Inter',-apple-system,system-ui,sans-serif}
+html,body{width:100%;height:100%;overflow:hidden;position:fixed;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+body{background:var(--bg);color:var(--text);font-family:var(--font);display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y pinch-zoom}
+.app{position:fixed;display:flex;flex-direction:column;gap:12px;padding:16px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--surface2) transparent}
+.app::-webkit-scrollbar{width:4px}
+.app::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:4px}
+h1{font-size:20px;font-weight:600;letter-spacing:-0.3px;display:flex;align-items:center;gap:8px;padding:0 4px}
+h1 small{font-size:12px;font-weight:400;color:var(--text2);margin-left:auto}
+.card{background:var(--surface);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:12px}
+.card-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px}
+.freq-display{text-align:center;padding:8px 0}
+.freq-display .value{font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.freq-display .unit{font-size:18px;color:var(--text2);margin-left:2px}
+.freq-display .label{font-size:13px;color:var(--text2);margin-top:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:var(--surface2);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--accent);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--accent)}
+.btn-group{display:flex;gap:8px}
+.btn{flex:1;padding:14px;border:none;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary.active{background:var(--danger)}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-secondary{background:var(--surface2);color:var(--text)}
+.btn-secondary:hover{filter:brightness(1.15)}
+.btn-secondary.active{background:var(--accent);color:#fff}
+.btn-sm{padding:10px;font-size:13px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.preset-btn{padding:8px 14px;border:none;border-radius:8px;background:var(--surface2);color:var(--text);font-size:13px;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.preset-btn:hover{background:var(--accent);color:#fff}
+.preset-btn.active{background:var(--accent);color:#fff}
+.preset-btn .del{display:none;margin-left:6px;color:var(--danger);font-size:11px}
+.preset-btn:hover .del{display:inline}
+.clicker-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.clicker-btn{padding:20px;border:none;border-radius:var(--radius);background:var(--surface2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;transition:all .1s;font-family:var(--font);display:flex;flex-direction:column;align-items:center;gap:4px}
+.clicker-btn:active{transform:scale(.95);background:var(--accent);color:#fff}
+.clicker-btn .icon{font-size:24px}
+.clicker-btn .sub{font-size:11px;color:var(--text2);font-weight:400}
+.squeak-btn{width:100%;padding:24px;border:none;border-radius:var(--radius);background:var(--surface2);color:var(--text);font-size:18px;font-weight:600;cursor:pointer;transition:all .1s;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:8px}
+.squeak-btn:active{transform:scale(.97);background:var(--accent);color:#fff}
+.mode-toggle{display:flex;background:var(--surface2);border-radius:8px;overflow:hidden}
+.mode-btn{flex:1;padding:10px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.mode-btn.active{background:var(--accent);color:#fff;border-radius:8px}
+.preset-form{display:flex;gap:8px}
+.preset-form input{flex:1;padding:10px 12px;border:1px solid var(--surface2);border-radius:8px;background:var(--surface2);color:var(--text);font-size:14px;font-family:var(--font);outline:none;transition:border-color .15s}
+.preset-form input:focus{border-color:var(--accent)}
+.preset-form input::placeholder{color:var(--text2)}
+.guide{padding:0;margin:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.guide li{font-size:13px;line-height:1.5;color:var(--text2);padding-left:20px;position:relative}
+.guide li::before{content:'';position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:var(--accent2);opacity:.5}
+.guide li strong{color:var(--text)}
+.tab-bar{display:flex;background:var(--surface);border-radius:var(--radius);overflow:hidden;flex-shrink:0}
+.tab-btn{flex:1;padding:12px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.tab-btn.active{background:var(--accent);color:#fff;border-radius:var(--radius)}
+.tab-content{display:none;flex-direction:column;gap:12px}
+.tab-content.active{display:flex}
+.volume-row{display:flex;align-items:center;gap:12px}
+.volume-row label{font-size:13px;color:var(--text2);min-width:50px}
+.volume-row input{flex:1}
+.vol-info{display:flex;justify-content:space-between;align-items:center}
+.vol-info .db{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.vol-info .db.safe{color:var(--safe)}
+.vol-info .db.caution{color:var(--warn)}
+.vol-info .db.high{color:var(--danger)}
+.vol-info .label{font-size:11px;color:var(--text2)}
+.freq-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);padding:0 2px}
+.footer{text-align:center;font-size:11px;color:var(--text2);padding:8px 0 4px;flex-shrink:0}
+.footer a{color:var(--accent2);text-decoration:none}
+.debug-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;font-family:'Cascadia Code','JetBrains Mono','Fira Code',monospace}
+.debug-grid .key{color:var(--text2)}
+.debug-grid .val{color:var(--text);word-break:break-all}
+.debug-grid .val.error{color:var(--danger)}
+.debug-grid .val.ok{color:var(--safe)}
+.disclaimer-box{border:1px solid var(--warn);border-radius:8px;padding:12px;font-size:12px;color:var(--warn);line-height:1.5}
+.disclaimer-box strong{color:var(--text)}
+.chip-group{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:8px 16px;border:none;border-radius:8px;background:var(--surface2);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;font-family:var(--font)}
+.chip.active{background:var(--accent);color:#fff}
+.chip:active{transform:scale(.95)}
+@media(prefers-color-scheme:light){:root{--bg:#f5f5fa;--surface:#ffffff;--surface2:#e8e8f0;--text:#1a1a2e;--text2:#8888aa;--accent:#6c5ce7;--accent2:#5a4bd1}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <h1>DOGGIE <small>v1.0</small></h1>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="whistle">Whistle</button>
+    <button class="tab-btn" data-tab="clicker">Clicker</button>
+    <button class="tab-btn" data-tab="presets">Presets</button>
+    <button class="tab-btn" data-tab="guide">Guide</button>
+    <button class="tab-btn" data-tab="debug">Debug</button>
+  </div>
+
+  <!-- WHISTLE TAB -->
+  <div class="tab-content active" id="tab-whistle">
+    <div class="card">
+      <div class="freq-display">
+        <div><span class="value" id="freqDisplay">16000</span><span class="unit">Hz</span></div>
+        <div class="label">Frequency</div>
+      </div>
+      <input type="range" id="freqSlider" min="100" max="25000" value="16000" step="1">
+      <div class="freq-labels"><span>100 Hz</span><span>25,000 Hz</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Output Level (dog-safe)</div>
+      <input type="range" id="dbSlider" min="-40" max="0" value="-6" step="1">
+      <div class="vol-info">
+        <span class="label">Quiet</span>
+        <span class="db" id="dbDisplay">-6 dB</span>
+        <span class="label">Max Safe</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tone Options</div>
+      <div><div class="card-title" style="font-size:11px;text-transform:none;color:var(--text2);margin-bottom:4px">Waveform</div>
+      <div class="chip-group" id="waveformGroup">
+        <button class="chip active" data-wave="sine">Sine</button>
+        <button class="chip" data-wave="square">Square</button>
+        <button class="chip" data-wave="sawtooth">Saw</button>
+      </div></div>
+      <div><div class="card-title" style="font-size:11px;text-transform:none;color:var(--text2);margin-bottom:4px">Pulse</div>
+      <div class="chip-group" id="pulseGroup">
+        <button class="chip active" data-pulse="off">Off</button>
+        <button class="chip" data-pulse="slow">Slow</button>
+        <button class="chip" data-pulse="fast">Fast</button>
+      </div></div>
+      <div><div class="card-title" style="font-size:11px;text-transform:none;color:var(--text2);margin-bottom:4px">Auto-Stop</div>
+      <div class="chip-group" id="autoStopGroup">
+        <button class="chip active" data-stop="0">Off</button>
+        <button class="chip" data-stop="5">5s</button>
+        <button class="chip" data-stop="10">10s</button>
+        <button class="chip" data-stop="30">30s</button>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="mode-toggle">
+        <button class="mode-btn active" data-mode="hold">Hold to Play</button>
+        <button class="mode-btn" data-mode="toggle">Toggle</button>
+      </div>
+      <button class="btn btn-primary" id="whistleBtn">&#9654; Play</button>
+    </div>
+  </div>
+
+  <!-- CLICKER TAB -->
+  <div class="tab-content" id="tab-clicker">
+    <div class="card">
+      <div class="card-title">Clicker Sounds</div>
+      <div class="clicker-grid">
+        <button class="clicker-btn" data-clicker="standard"><span class="icon">🔊</span> Standard</button>
+        <button class="clicker-btn" data-clicker="sharp"><span class="icon">🔔</span> Sharp</button>
+        <button class="clicker-btn" data-clicker="soft"><span class="icon">🔈</span> Soft</button>
+        <button class="clicker-btn" data-clicker="double"><span class="icon">🔉</span> Double</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Squeaky Toy</div>
+      <button class="squeak-btn" id="squeakBtn">🧸 Squeak!</button>
+    </div>
+  </div>
+
+  <!-- PRESETS TAB -->
+  <div class="tab-content" id="tab-presets">
+    <div class="card">
+      <div class="card-title">Save Current Frequency</div>
+      <div class="preset-form">
+        <input type="text" id="presetName" placeholder="e.g. Recall, Sit, Stop" maxlength="20">
+        <button class="btn btn-secondary btn-sm" id="savePreset">Save</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Your Presets</div>
+      <div class="presets" id="presetList">
+        <div style="color:var(--text2);font-size:13px">No presets saved yet.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Quick Presets</div>
+      <div class="presets">
+        <button class="preset-btn" data-freq="12000">Recall (12kHz)</button>
+        <button class="preset-btn" data-freq="15000">Sit (15kHz)</button>
+        <button class="preset-btn" data-freq="18000">Stop (18kHz)</button>
+        <button class="preset-btn" data-freq="22000">Ultrasonic (22kHz)</button>
+        <button class="preset-btn" data-freq="4000">Attention (4kHz)</button>
+        <button class="preset-btn" data-freq="8000">Come (8kHz)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDE TAB -->
+  <div class="tab-content" id="tab-guide">
+    <div class="disclaimer-box">
+      <strong>DOGS ONLY.</strong> Designed for dog training. Not tested or intended for cats, rodents, or other pets. Author assumes no liability for use on non-canine animals.
+    </div>
+    <div class="card">
+      <div class="card-title">Quick Start Guide</div>
+      <ul class="guide">
+        <li><strong>Pick a frequency</strong> your dog responds to — start around 12-15 kHz and adjust.</li>
+        <li><strong>Use short bursts</strong> (1-2 seconds). Never blast long tones at high volume.</li>
+        <li><strong>Pair with commands</strong>: use a specific tone for "sit", another for "come".</li>
+        <li><strong>Positive reinforcement</strong> — always reward when your dog responds correctly.</li>
+        <li><strong>Start low</strong> (~12 kHz), go higher only if needed. Higher = more piercing.</li>
+        <li><strong>Watch your dog</strong> — if they show stress, lower the volume or frequency.</li>
+        <li><strong>Recall training</strong>: use 1 long tone (~1s) for "come here".</li>
+        <li><strong>Stop behavior</strong>: use 2 short, sharp bursts for "stop/leave it".</li>
+        <li><strong>Clicker</strong>: click the instant your dog does the right thing, then treat.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Frequency Guide</div>
+      <ul class="guide">
+        <li><strong>1-4 kHz</strong> — Audible to humans, good for general attention</li>
+        <li><strong>8-12 kHz</strong> — Most dogs respond well here; good starting range</li>
+        <li><strong>12-15 kHz</strong> — Sweet spot for many dogs; less audible to humans</li>
+        <li><strong>15-20 kHz</strong> — Mostly silent to humans; good for recall at distance</li>
+        <li><strong>20-25 kHz</strong> — Ultrasonic; inaudible to humans, best for outdoor recall</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Safety</div>
+      <ul class="guide">
+        <li><strong>Always use short bursts</strong> (1-3 seconds). Never play continuously.</li>
+        <li><strong>Start at low volume</strong> and increase gradually.</li>
+        <li><strong>Stop immediately</strong> if your dog shows signs of distress (whining, cowering).</li>
+        <li><strong>Never use</strong> to punish or scare your dog.</li>
+        <li><strong>Speaker-dependent</strong>: phone speakers may not reproduce frequencies above ~20 kHz well.</li>
+        <li><strong>Output capped</strong> at a safe level for canine hearing.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- DEBUG TAB -->
+  <div class="tab-content" id="tab-debug">
+    <div class="card">
+      <div class="card-title">Runtime State</div>
+      <div class="debug-grid" id="debugGrid">
+        <span class="key">AudioContext:</span><span class="val" id="dCtxState">--</span>
+        <span class="key">Sample Rate:</span><span class="val" id="dSampleRate">--</span>
+        <span class="key">Output Latency:</span><span class="val" id="dLatency">--</span>
+        <span class="key">Frequency:</span><span class="val" id="dFreq">--</span>
+        <span class="key">Level (dB):</span><span class="val" id="dDb">--</span>
+        <span class="key">Gain (linear):</span><span class="val" id="dGain">--</span>
+        <span class="key">Oscillator:</span><span class="val" id="dOsc">--</span>
+        <span class="key">Waveform:</span><span class="val" id="dWave">--</span>
+        <span class="key">Pulse:</span><span class="val" id="dPulse">--</span>
+        <span class="key">Auto-Stop:</span><span class="val" id="dStop">--</span>
+        <span class="key">Play Mode:</span><span class="val" id="dMode">--</span>
+        <span class="key">Presets Saved:</span><span class="val" id="dPresets">--</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Device</div>
+      <div class="debug-grid" id="deviceGrid">
+        <span class="key">User Agent:</span><span class="val" id="dUA">--</span>
+        <span class="key">Platform:</span><span class="val" id="dPlatform">--</span>
+        <span class="key">Vendor:</span><span class="val" id="dVendor">--</span>
+        <span class="key">Audio API:</span><span class="val" id="dAudioAPI">--</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Error Log</div>
+      <div class="debug-grid" id="errorLog" style="grid-template-columns:1fr">
+        <span class="val" style="color:var(--text2)">No errors.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">FOSS &middot; No telemetry &middot; No ads &middot; No bloat</div>
+</div>
+
+<script>{
+let ctx = null, osc = null, gainNode = null, isPlaying = false, playMode = 'hold';
+let currentDb = -6, currentFreq = 16000, currentWave = 'sine', pulseRate = 0, autoStopSec = 0;
+let pulseTimer = null, stopTimer = null;
+const SAFE_MAX = 0.5;
+const presets = JSON.parse(localStorage.getItem('dw_presets') || '[]');
+const errors = [];
+
+function logErr(msg) { errors.push(msg); updateDebug(); }
+
+function getCtx() {
+  if (!ctx) {
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e) { logErr('Failed to create AudioContext: ' + e.message); return null; }
+  }
+  if (ctx.state === 'suspended') ctx.resume().catch(e => logErr('Resume failed: ' + e.message));
+  return ctx;
+}
+
+function dbToGain(db) { return SAFE_MAX * Math.pow(10, db / 20); }
+
+function startPulse(interval) {
+  if (pulseTimer) clearInterval(pulseTimer);
+  if (!gainNode) return;
+  const targetGain = dbToGain(currentDb);
+  let state = false;
+  gainNode.gain.setValueAtTime(targetGain, ctx.currentTime);
+  pulseTimer = setInterval(() => {
+    if (!gainNode || !isPlaying) { clearInterval(pulseTimer); pulseTimer = null; return; }
+    state = !state;
+    gainNode.gain.setValueAtTime(state ? targetGain : 0, ctx.currentTime);
+  }, interval);
+}
+
+function stopPulse() {
+  if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+  if (gainNode && isPlaying) gainNode.gain.setValueAtTime(dbToGain(currentDb), (ctx || getCtx()).currentTime);
+}
+
+function startTone(freq, db) {
+  const c = getCtx();
+  if (!c) return;
+  if (osc) stopTone();
+  try {
+    osc = c.createOscillator();
+    gainNode = c.createGain();
+    osc.type = currentWave;
+    const g = dbToGain(db);
+    osc.frequency.setValueAtTime(freq, c.currentTime);
+    gainNode.gain.setValueAtTime(g, c.currentTime);
+    osc.connect(gainNode);
+    gainNode.connect(c.destination);
+    osc.start();
+    isPlaying = true;
+    if (pulseRate > 0) startPulse(pulseRate);
+    if (autoStopSec > 0) stopTimer = setTimeout(() => { if (isPlaying) { stopTone(); document.getElementById('whistleBtn').textContent = '\u25B6 Play'; document.getElementById('whistleBtn').classList.remove('active'); } }, autoStopSec * 1000);
+    updateDebug();
+  } catch(e) { logErr('startTone: ' + e.message); }
+}
+
+function stopTone() {
+  if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
+  if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+  if (osc) { try { osc.stop(); osc.disconnect(); } catch(e) { logErr('stop osc: ' + e.message); } osc = null; }
+  if (gainNode) { try { gainNode.disconnect(); } catch(e) {} gainNode = null; }
+  isPlaying = false;
+  updateDebug();
+}
+
+function setFreq(f) {
+  currentFreq = Math.round(f);
+  document.getElementById('freqDisplay').textContent = currentFreq;
+  document.getElementById('freqSlider').value = currentFreq;
+  if (osc && isPlaying) osc.frequency.setValueAtTime(currentFreq, getCtx().currentTime);
+}
+
+function setDb(db) {
+  currentDb = db;
+  document.getElementById('dbSlider').value = db;
+  const el = document.getElementById('dbDisplay');
+  el.textContent = db + ' dB';
+  el.className = 'db' + (db >= -3 ? ' high' : db >= -10 ? ' caution' : ' safe');
+  if (gainNode && isPlaying) {
+    if (pulseRate > 0) { stopPulse(); startPulse(pulseRate); }
+    else gainNode.gain.setValueAtTime(dbToGain(db), getCtx().currentTime);
+  }
+  updateDebug();
+}
+
+// Clicker
+function playClicker(type) {
+  const c = getCtx();
+  if (!c) return;
+  const t = c.currentTime;
+  const dur = type === 'double' ? 0.12 : 0.06;
+  const count = type === 'double' ? 2 : 1;
+  for (let i = 0; i < count; i++) {
+    const off = i * 0.08;
+    const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let s = 0; s < buf.length; s++) {
+      const p = s / buf.length;
+      let v = 0;
+      if (type === 'standard') v = Math.sin(2 * Math.PI * 3000 * p * buf.length / c.sampleRate) * Math.exp(-p * 30) * (1 - p);
+      else if (type === 'sharp') v = (Math.random() * 2 - 1) * Math.exp(-p * 50) * (1 - p);
+      else if (type === 'soft') v = Math.sin(2 * Math.PI * 1500 * p * buf.length / c.sampleRate) * Math.exp(-p * 20) * (1 - p);
+      else v = (Math.sin(2 * Math.PI * 3000 * p * buf.length / c.sampleRate) * 0.6 + (Math.random() * 2 - 1) * 0.4) * Math.exp(-p * 25) * (1 - p);
+      data[s] = v * 0.6;
+    }
+    try {
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.7, t + off);
+      src.connect(g);
+      g.connect(c.destination);
+      src.start(t + off);
+    } catch(e) { logErr('clicker: ' + e.message); }
+  }
+}
+
+function playSqueak() {
+  const c = getCtx();
+  if (!c) return;
+  const t = c.currentTime;
+  const dur = 0.3;
+  const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let s = 0; s < buf.length; s++) {
+    const p = s / buf.length;
+    const freq = 2000 + Math.sin(p * Math.PI * 6) * 800;
+    data[s] = Math.sin(2 * Math.PI * freq * s / c.sampleRate) * Math.exp(-p * 4) * (1 - p * 0.5);
+  }
+  try {
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.5, t);
+    src.connect(g);
+    g.connect(c.destination);
+    src.start(t);
+  } catch(e) { logErr('squeak: ' + e.message); }
+}
+
+// ─── Debug ──────────────────────────────────────────────────────────────
+function updateDebug() {
+  document.getElementById('dCtxState').textContent = ctx ? ctx.state : 'uninitialized';
+  document.getElementById('dCtxState').className = 'val' + (ctx && ctx.state === 'running' ? ' ok' : ' error');
+  document.getElementById('dSampleRate').textContent = ctx ? ctx.sampleRate + ' Hz' : '--';
+  if (ctx && ctx.baseLatency !== undefined) document.getElementById('dLatency').textContent = (ctx.baseLatency * 1000).toFixed(2) + ' ms';
+  document.getElementById('dFreq').textContent = currentFreq + ' Hz';
+  document.getElementById('dDb').textContent = currentDb + ' dB';
+  document.getElementById('dGain').textContent = dbToGain(currentDb).toFixed(4);
+  document.getElementById('dOsc').textContent = isPlaying ? 'running' : 'stopped';
+  document.getElementById('dOsc').className = 'val' + (isPlaying ? ' ok' : '');
+  document.getElementById('dWave').textContent = currentWave;
+  document.getElementById('dPulse').textContent = pulseRate === 0 ? 'off' : pulseRate + 'ms';
+  document.getElementById('dStop').textContent = autoStopSec === 0 ? 'off' : autoStopSec + 's';
+  document.getElementById('dMode').textContent = playMode;
+  document.getElementById('dPresets').textContent = presets.length + ' saved';
+
+  document.getElementById('dUA').textContent = navigator.userAgent;
+  document.getElementById('dPlatform').textContent = navigator.platform || '--';
+  document.getElementById('dVendor').textContent = navigator.vendor || '--';
+  document.getElementById('dAudioAPI').textContent = typeof AudioContext !== 'undefined' ? 'AudioContext' : typeof webkitAudioContext !== 'undefined' ? 'webkitAudioContext' : 'not supported';
+
+  const el = document.getElementById('errorLog');
+  if (errors.length === 0) {
+    el.innerHTML = '<span class="val" style="color:var(--text2)">No errors.</span>';
+  } else {
+    el.innerHTML = errors.slice(-20).reverse().map(m =>
+      '<span class="val error">' + m.replace(/</g, '&lt;') + '</span>'
+    ).join('');
+  }
+}
+
+// ─── UI wiring ──────────────────────────────────────────────────────────
+document.getElementById('freqSlider').addEventListener('input', () => {
+  setFreq(+document.getElementById('freqSlider').value);
+});
+
+document.getElementById('dbSlider').addEventListener('input', () => {
+  setDb(+document.getElementById('dbSlider').value);
+});
+
+document.querySelectorAll('.mode-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    playMode = b.dataset.mode;
+    if (playMode === 'hold' && isPlaying) { stopTone(); document.getElementById('whistleBtn').textContent = '\u25B6 Play'; }
+    updateDebug();
+  });
+});
+
+const wb = document.getElementById('whistleBtn');
+wb.addEventListener('mousedown', (e) => { e.preventDefault(); if (playMode === 'hold') { startTone(currentFreq, currentDb); wb.textContent = '\u25A0 Stop'; wb.classList.add('active'); } });
+wb.addEventListener('mouseup', () => { if (playMode === 'hold') { stopTone(); wb.textContent = '\u25B6 Play'; wb.classList.remove('active'); } });
+wb.addEventListener('mouseleave', () => { if (playMode === 'hold' && isPlaying) { stopTone(); wb.textContent = '\u25B6 Play'; wb.classList.remove('active'); } });
+wb.addEventListener('touchstart', (e) => { e.preventDefault(); if (playMode === 'hold') { startTone(currentFreq, currentDb); wb.textContent = '\u25A0 Stop'; wb.classList.add('active'); } }, {passive:false});
+wb.addEventListener('touchend', (e) => { e.preventDefault(); if (playMode === 'hold') { stopTone(); wb.textContent = '\u25B6 Play'; wb.classList.remove('active'); } }, {passive:false});
+wb.addEventListener('click', () => {
+  if (playMode === 'toggle') {
+    if (isPlaying) { stopTone(); wb.textContent = '\u25B6 Play'; wb.classList.remove('active'); }
+    else { startTone(currentFreq, currentDb); wb.textContent = '\u25A0 Stop'; wb.classList.add('active'); }
+  }
+});
+
+document.querySelectorAll('[data-clicker]').forEach(b => {
+  b.addEventListener('click', () => playClicker(b.dataset.clicker));
+});
+document.getElementById('squeakBtn').addEventListener('click', playSqueak);
+
+// ─── Waveform / Pulse / Auto-Stop ──────────────────────────────────────────
+function chipHandler(sel, key) {
+  document.querySelectorAll(sel + ' .chip').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll(sel + ' .chip').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      const val = b.dataset[key === 'wave' ? 'wave' : key === 'pulse' ? 'pulse' : 'stop'];
+      if (key === 'wave') { currentWave = val; if (osc && isPlaying) osc.type = currentWave; }
+      else if (key === 'pulse') { pulseRate = val === 'off' ? 0 : val === 'slow' ? 400 : 200; if (isPlaying) { stopPulse(); if (pulseRate > 0) startPulse(pulseRate); else if (gainNode) gainNode.gain.setValueAtTime(dbToGain(currentDb), getCtx().currentTime); } }
+      else if (key === 'stop') { autoStopSec = +val; if (isPlaying) { if (stopTimer) clearTimeout(stopTimer); stopTimer = null; if (autoStopSec > 0) stopTimer = setTimeout(() => { if (isPlaying) { stopTone(); wb.textContent = '\u25B6 Play'; wb.classList.remove('active'); } }, autoStopSec * 1000); } }
+      updateDebug();
+    });
+  });
+}
+chipHandler('#waveformGroup', 'wave');
+chipHandler('#pulseGroup', 'pulse');
+chipHandler('#autoStopGroup', 'stop');
+
+// ─── Presets ──────────────────────────────────────────────────────────────
+function renderPresets() {
+  const el = document.getElementById('presetList');
+  if (presets.length === 0) {
+    el.innerHTML = '<div style="color:var(--text2);font-size:13px">No presets saved yet.</div>';
+    return;
+  }
+  el.innerHTML = presets.map((p, i) =>
+    `<button class="preset-btn" data-freq="${p.freq}">${p.name} (${p.freq} Hz) <span class="del" data-idx="${i}">&times;</span></button>`
+  ).join('');
+  el.querySelectorAll('.preset-btn').forEach(b => {
+    b.addEventListener('click', (e) => {
+      if (e.target.classList.contains('del')) {
+        presets.splice(+e.target.dataset.idx, 1);
+        localStorage.setItem('dw_presets', JSON.stringify(presets));
+        renderPresets();
+        updateDebug();
+        return;
+      }
+      setFreq(+b.dataset.freq);
+      document.querySelector('[data-tab="whistle"]').click();
+    });
+  });
+}
+
+document.getElementById('savePreset').addEventListener('click', () => {
+  const name = document.getElementById('presetName').value.trim() || 'Freq ' + currentFreq;
+  presets.push({ name, freq: currentFreq });
+  localStorage.setItem('dw_presets', JSON.stringify(presets));
+  document.getElementById('presetName').value = '';
+  renderPresets();
+  updateDebug();
+});
+document.getElementById('presetName').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('savePreset').click(); });
+
+document.querySelectorAll('.preset-btn[data-freq]').forEach(b => {
+  b.addEventListener('click', () => {
+    setFreq(+b.dataset.freq);
+    document.querySelector('[data-tab="whistle"]').click();
+  });
+});
+
+// ─── Tabs ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    if (isPlaying) { stopTone(); wb.textContent = '\u25B6 Play'; wb.classList.remove('active'); }
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+    if (b.dataset.tab === 'debug') updateDebug();
+  });
+});
+
+// ─── Window lock ──────────────────────────────────────────────────────────
+function lockWindow() {
+  const el = document.getElementById('app');
+  const key = 'doggie_window';
+  let dims = (() => {
+    try { return JSON.parse(localStorage.getItem(key)); } catch(e) { return null; }
+  })();
+  if (!dims || dims.w <= 0 || dims.h <= 0) {
+    dims = { w: window.innerWidth, h: window.innerHeight };
+    try { localStorage.setItem(key, JSON.stringify(dims)); } catch(e) {}
+  }
+  el.style.width = dims.w + 'px';
+  el.style.height = dims.h + 'px';
+  el.style.top = '50%';
+  el.style.left = '50%';
+  el.style.transform = 'translate(-50%,-50%)';
+  el.style.maxWidth = '480px';
+}
+
+lockWindow();
+window.addEventListener('resize', lockWindow);
+window.addEventListener('orientationchange', () => setTimeout(lockWindow, 300));
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+setDb(-6);
+renderPresets();
+updateDebug();
+}</script>
+</body>
+</html>

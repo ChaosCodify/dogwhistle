@@ -1,0 +1,17 @@
+{
+  "name": "DOGGIE",
+  "short_name": "DOGGIE",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#111118",
+  "theme_color": "#111118",
+  "description": "Dog whistle app. FOSS. No telemetry, no ads, no bloat.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

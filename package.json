@@ -1,0 +1,19 @@
+{
+  "name": "doggie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dog whistle app. FOSS. No telemetry, no ads, no bloat.",
+  "scripts": {
+    "sync": "npx cap sync",
+    "open:android": "npx cap open android",
+    "build:debug": "cd android && .\\gradlew.bat assembleDebug",
+    "build:release": "npx cap build android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1"
+  }
+}
