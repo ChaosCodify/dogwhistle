@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.doggie.app"
+    namespace "com.fetch.whistle"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.doggie.app"
+        applicationId "com.fetch.whistle"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

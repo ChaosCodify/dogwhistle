@@ -1,11 +1,11 @@
 {
-  "name": "DOGGIE",
-  "short_name": "DOGGIE",
+  "name": "Fetch",
+  "short_name": "Fetch",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#111118",
-  "theme_color": "#111118",
-  "description": "Dog whistle app. FOSS. No telemetry, no ads, no bloat.",
+  "background_color": "#090c12",
+  "theme_color": "#090c12",
+  "description": "Dog whistle and clicker. FOSS. Offline. No telemetry, no ads, no bloat.",
   "icons": [
     {
       "src": "icon.svg",

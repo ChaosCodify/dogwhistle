@@ -1,8 +1,8 @@
 {
-  "name": "doggie",
+  "name": "fetch",
   "version": "1.0.0",
   "private": true,
-  "description": "Dog whistle app. FOSS. No telemetry, no ads, no bloat.",
+  "description": "Fetch. Dog whistle and clicker. FOSS. No telemetry, no ads, no bloat.",
   "scripts": {
     "sync": "npx cap sync",
     "open:android": "npx cap open android",

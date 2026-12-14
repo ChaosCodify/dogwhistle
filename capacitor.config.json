@@ -1,6 +1,6 @@
 {
-  "appId": "com.doggie.app",
-  "appName": "DOGGIE",
+  "appId": "com.fetch.whistle",
+  "appName": "Fetch",
   "webDir": "www",
 
   "server": {
