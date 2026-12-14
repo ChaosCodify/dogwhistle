@@ -15,12 +15,12 @@ The web build is live at
 
 ## Download
 
-Grab `Dogwhistle-debug.apk` from [Releases](https://github.com/ChaosCodify/dogwhistle/releases/tag/v1.0)
+Grab `Fetch-1.1.apk` from [Releases](https://github.com/ChaosCodify/dogwhistle/releases/latest)
 and open it on the phone. Android will warn you about installing an app that is
 not from the Play Store. That is expected.
 
-The file is a debug build, so it is bigger than it needs to be. It works. The
-v1.0 file is the earlier DOGGIE build; the Fetch build is newer.
+The file is a signed release build. The package id changed with Fetch, so this
+installs as a new app. Remove the old DOGGIE build if you still have it.
 
 ## What it does
 
