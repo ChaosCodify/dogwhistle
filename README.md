@@ -15,7 +15,7 @@ The web build is live at
 
 ## Download
 
-Grab `Fetch-1.1.apk` from [Releases](https://github.com/ChaosCodify/dogwhistle/releases/latest)
+Grab `Fetch-1.1.1.apk` from [Releases](https://github.com/ChaosCodify/dogwhistle/releases/latest)
 and open it on the phone. Android will warn you about installing an app that is
 not from the Play Store. That is expected.
 
